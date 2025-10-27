@@ -46,4 +46,14 @@ public class PaymentsController : ControllerBase
 
         return Ok(new { status = 200, data = payment });
     }
+
+    [HttpGet("all")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAllPayments()
+    {
+        var payments = await _paymentService.GetAllPaymentsAsync();
+        return Ok(payments);
+    }
+
 }

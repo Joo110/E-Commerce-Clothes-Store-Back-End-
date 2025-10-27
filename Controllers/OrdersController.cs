@@ -37,7 +37,7 @@ public class OrdersController : ControllerBase
     [HttpGet("user/{userId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetUserOrders(int userId)
+    public async Task<IActionResult> GetUserOrders(string userId)
     {
         var orders = await _orderService.GetUserOrdersAsync(userId);
 

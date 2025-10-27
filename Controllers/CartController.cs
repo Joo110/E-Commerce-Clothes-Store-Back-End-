@@ -22,7 +22,7 @@ public class CartController : ControllerBase
     }
 
     [HttpGet("{userId}")]
-    public async Task<IActionResult> GetCartByUser(int userId)
+    public async Task<IActionResult> GetCartByUser(string userId)
     {
         var cart = await _cartService.GetCartByUserAsync(userId);
         return Ok(new { status = 200, data = cart });

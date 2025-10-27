@@ -2,6 +2,7 @@
 using ECommerce_BLL.Security;
 using ECommerce_BLL.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -27,23 +28,30 @@ public class UserController : ControllerBase
         return Ok(new { status = 200, message = "User registered successfully." });
     }
 
+    public class LoginRequest
+    {
+        public string EmailOrUsername { get; set; }
+        public string Password { get; set; }
+    }
     /// <summary>
     /// User login.
     /// </summary>
     [HttpPost("login")]
-    public async Task<IActionResult> Login(string email, string passwordHash, [FromServices] JwtTokenGenerator jwt)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, [FromServices] JwtTokenGenerator jwt)
     {
-        var user = await _userService.LoginAsync(email, passwordHash);
+        if (request == null || string.IsNullOrWhiteSpace(request.EmailOrUsername) || string.IsNullOrWhiteSpace(request.Password))
+            return BadRequest(new { status = 400, message = "Email or password is missing." });
+
+        var user = await _userService.LoginAsync(request.EmailOrUsername, request.Password);
         if (user == null)
             return Unauthorized(new { status = 401, message = "Invalid credentials." });
 
-        // هنا ممكن تضيف role من قاعدة البيانات
         string role = "User";
-
         var token = jwt.GenerateToken(user.Id, user.Email, role);
 
         return Ok(new { status = 200, token, user });
     }
+
 
 
     /// <summary>
@@ -57,5 +65,16 @@ public class UserController : ControllerBase
             return NotFound(new { status = 404, message = $"User with ID {id} not found." });
 
         return Ok(new { status = 200, data = user });
+    }
+
+    /// <summary>
+    /// Get All Users.
+    /// </summary>
+    [HttpGet]
+    [Route("all")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _userService.GetAllUsersAsync();
+        return Ok(users);
     }
 }

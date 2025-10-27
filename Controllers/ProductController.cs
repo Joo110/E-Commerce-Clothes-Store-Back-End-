@@ -53,4 +53,12 @@ public class ProductController : ControllerBase
         await _productService.DeleteProductAsync(id);
         return Ok(new { status = 200, message = $"Product with ID {id} deleted successfully." });
     }
+
+    [HttpGet("category/{category}")]
+    public async Task<IActionResult> GetByCategory(string category)
+    {
+        var products = await _productService.GetProductsByCategoryAsync(category);
+        return Ok(new { status = 200, data = products });
+    }
+
 }
